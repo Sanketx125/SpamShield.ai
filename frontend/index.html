@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpamShield — AI-Powered Spam Detector</title>
+  <meta name="description" content="Instantly detect spam in SMS or email messages with AI-powered machine learning. Free, fast, and accurate spam classifier." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">SpamShield</span>
+      <span class="logo-badge">AI</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" id="nav-classify" onclick="showView('classify')">Classify</button>
+      <button class="nav-btn" id="nav-batch" onclick="showView('batch')">Batch</button>
+      <button class="nav-btn" id="nav-history" onclick="showView('history'); loadHistory()">History</button>
+      <button class="nav-btn" id="nav-stats" onclick="showView('stats'); loadStats()">Stats</button>
+    </nav>
+    <div class="api-status" id="api-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════ MAIN -->
+<main class="main">
+
+  <!-- ─── VIEW: CLASSIFY ─── -->
+  <section class="view active" id="view-classify">
+    <div class="hero">
+      <h1 class="hero-title">
+        Is Your Message <span class="gradient-text">Spam?</span>
+      </h1>
+      <p class="hero-sub">Paste any SMS or email below and our ML model classifies it instantly.</p>
+    </div>
+
+    <div class="card classify-card">
+      <div class="textarea-wrapper">
+        <textarea
+          id="message-input"
+          class="message-textarea"
+          placeholder="Paste your SMS or email message here…&#10;&#10;Example: Congratulations! You've won a ₹10,000 Amazon gift card. Click here to claim your prize now!"
+          rows="6"
+          maxlength="5000"
+        ></textarea>
+        <div class="textarea-footer">
+          <div class="char-count"><span id="char-count">0</span> / 5000</div>
+          <button class="btn-ghost" onclick="clearInput()" id="clear-btn" style="display:none">Clear</button>
+        </div>
+      </div>
+
+      <div class="quick-examples">
+        <span class="label-sm">Try an example:</span>
+        <button class="chip" onclick="setExample('spam1')">Spam SMS</button>
+        <button class="chip" onclick="setExample('spam2')">Phishing</button>
+        <button class="chip" onclick="setExample('ham1')">Normal Text</button>
+        <button class="chip" onclick="setExample('ham2')">Work Email</button>
+      </div>
+
+      <button class="btn-primary" id="classify-btn" onclick="classify()">
+        <span class="btn-icon">⚡</span>
+        Analyze Message
+      </button>
+    </div>
+
+    <!-- Result Card -->
+    <div class="result-card hidden" id="result-card">
+      <div class="result-header">
+        <div class="result-badge" id="result-badge"></div>
+        <div class="result-confidence">
+          <span class="conf-label">Confidence</span>
+          <span class="conf-value" id="conf-value"></span>
+        </div>
+      </div>
+      <div class="confidence-bar">
+        <div class="confidence-fill" id="conf-fill"></div>
+      </div>
+      <div class="result-details">
+        <div class="detail-item">
+          <span class="detail-label">Processed Tokens</span>
+          <code class="detail-value" id="preprocessed-text"></code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── VIEW: BATCH ─── -->
+  <section class="view hidden" id="view-batch">
+    <div class="hero">
+      <h1 class="hero-title">Batch <span class="gradient-text">Classifier</span></h1>
+      <p class="hero-sub">Classify up to 50 messages at once. Enter one message per line.</p>
+    </div>
+
+    <div class="card">
+      <textarea
+        id="batch-input"
+        class="message-textarea"
+        placeholder="Enter one message per line…&#10;&#10;Win a free iPhone now! Click here&#10;Hey, are we still on for lunch tomorrow?&#10;URGENT: Your account has been compromised"
+        rows="10"
+      ></textarea>
+      <div class="textarea-footer">
+        <span class="label-sm" id="batch-count">0 messages</span>
+        <button class="btn-primary" onclick="classifyBatch()" id="batch-btn">
+          <span class="btn-icon">⚡</span>
+          Analyze All
+        </button>
+      </div>
+    </div>
+
+    <div class="batch-results hidden" id="batch-results">
+      <h2 class="section-title">Results</h2>
+      <div class="batch-summary" id="batch-summary"></div>
+      <div class="batch-list" id="batch-list"></div>
+    </div>
+  </section>
+
+  <!-- ─── VIEW: HISTORY ─── -->
+  <section class="view hidden" id="view-history">
+    <div class="view-header">
+      <h1 class="hero-title">Prediction <span class="gradient-text">History</span></h1>
+      <button class="btn-ghost danger" onclick="clearHistory()">Clear History</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading history…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── VIEW: STATS ─── -->
+  <section class="view hidden" id="view-stats">
+    <div class="hero">
+      <h1 class="hero-title">Session <span class="gradient-text">Stats</span></h1>
+      <p class="hero-sub">Analytics for all predictions made during this session.</p>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Total Predictions</div>
+      </div>
+      <div class="stat-card spam">
+        <div class="stat-icon">🚫</div>
+        <div class="stat-value" id="stat-spam">—</div>
+        <div class="stat-label">Spam Detected</div>
+      </div>
+      <div class="stat-card ham">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="stat-ham">—</div>
+        <div class="stat-label">Legitimate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value" id="stat-rate">—</div>
+        <div class="stat-label">Spam Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" id="stat-uptime">—</div>
+        <div class="stat-label">Server Uptime</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:2rem;" id="donut-card">
+      <h2 class="section-title">Spam vs Legitimate</h2>
+      <div class="donut-chart-wrapper">
+        <canvas id="donut-canvas" width="220" height="220"></canvas>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════ TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════ LOADING OVERLAY -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="loader-ring"></div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
