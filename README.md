@@ -10,6 +10,12 @@ A state-of-the-art URL/Email/SMS Spam Detection System. Completely rebuilt with 
 - **Premium UI/UX**: Dark mode Glassmorphism design with butter-smooth animations and responsive layout.
 
 ## 🚀 Getting Started
+<img width="1600" height="788" alt="image" src="https://github.com/user-attachments/assets/3f96e803-1e4b-4d7e-a4e5-0faa9eac8d5a" />
+---
+<img width="1480" height="1025" alt="image" src="https://github.com/user-attachments/assets/bac89081-f312-43e6-ad53-6a397be7e22b" />
+---
+<img width="1600" height="818" alt="image" src="https://github.com/user-attachments/assets/152fa638-608d-4310-862e-4db7df76a0a0" />
+
 
 ### 1. Clone the repository
 ```bash
